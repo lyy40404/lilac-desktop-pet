@@ -1,0 +1,271 @@
+{
+  "Version": 3,
+  "Parameters": [
+    {
+      "Id": "ParamAngleX",
+      "GroupId": "",
+      "Name": "AngleX"
+    },
+    {
+      "Id": "ParamAngleY",
+      "GroupId": "",
+      "Name": "AngleY"
+    },
+    {
+      "Id": "ParamAngleZ",
+      "GroupId": "",
+      "Name": "AngleZ"
+    },
+    {
+      "Id": "ParamEyeLOpen",
+      "GroupId": "",
+      "Name": "EyeLOpen"
+    },
+    {
+      "Id": "ParamEyeROpen",
+      "GroupId": "",
+      "Name": "EyeROpen"
+    },
+    {
+      "Id": "ParamHairSwing",
+      "GroupId": "",
+      "Name": "HairSwing"
+    },
+    {
+      "Id": "ParamWing",
+      "GroupId": "",
+      "Name": "Wing"
+    },
+    {
+      "Id": "ParamTail",
+      "GroupId": "",
+      "Name": "Tail"
+    },
+    {
+      "Id": "ParamStep",
+      "GroupId": "",
+      "Name": "Step"
+    },
+    {
+      "Id": "ParamBreath",
+      "GroupId": "",
+      "Name": "Breath"
+    },
+    {
+      "Id": "ParamMouthOpenY",
+      "GroupId": "",
+      "Name": "MouthOpenY"
+    },
+    {
+      "Id": "ParamLaptop",
+      "GroupId": "",
+      "Name": "Laptop"
+    },
+    {
+      "Id": "ParamArmL",
+      "GroupId": "",
+      "Name": "ArmL"
+    },
+    {
+      "Id": "ParamArmR",
+      "GroupId": "",
+      "Name": "ArmR"
+    },
+    {
+      "Id": "ParamForeL",
+      "GroupId": "",
+      "Name": "ForeL"
+    },
+    {
+      "Id": "ParamForeR",
+      "GroupId": "",
+      "Name": "ForeR"
+    },
+    {
+      "Id": "ParamWristL",
+      "GroupId": "",
+      "Name": "WristL"
+    },
+    {
+      "Id": "ParamWristR",
+      "GroupId": "",
+      "Name": "WristR"
+    },
+    {
+      "Id": "ParamGazeX",
+      "GroupId": "",
+      "Name": "GazeX"
+    },
+    {
+      "Id": "ParamGazeY",
+      "GroupId": "",
+      "Name": "GazeY"
+    },
+    {
+      "Id": "ParamSalute",
+      "GroupId": "",
+      "Name": "Salute"
+    },
+    {
+      "Id": "ParamFan",
+      "GroupId": "",
+      "Name": "Fan"
+    },
+    {
+      "Id": "ParamSmile",
+      "GroupId": "",
+      "Name": "Smile"
+    }
+  ],
+  "ParameterGroups": [],
+  "Parts": [
+    {
+      "Id": "PartTail",
+      "Name": "Tail"
+    },
+    {
+      "Id": "PartUnder",
+      "Name": "Under"
+    },
+    {
+      "Id": "PartMantle",
+      "Name": "Mantle"
+    },
+    {
+      "Id": "PartHairL",
+      "Name": "HairL"
+    },
+    {
+      "Id": "PartHairR",
+      "Name": "HairR"
+    },
+    {
+      "Id": "PartWingL",
+      "Name": "WingL"
+    },
+    {
+      "Id": "PartWingR",
+      "Name": "WingR"
+    },
+    {
+      "Id": "PartBootL",
+      "Name": "BootL"
+    },
+    {
+      "Id": "PartBootR",
+      "Name": "BootR"
+    },
+    {
+      "Id": "PartSkirtL",
+      "Name": "SkirtL"
+    },
+    {
+      "Id": "PartSkirtR",
+      "Name": "SkirtR"
+    },
+    {
+      "Id": "PartDress",
+      "Name": "Dress"
+    },
+    {
+      "Id": "PartArmUpL",
+      "Name": "ArmUpL"
+    },
+    {
+      "Id": "PartArmUpR",
+      "Name": "ArmUpR"
+    },
+    {
+      "Id": "PartHead",
+      "Name": "Head"
+    },
+    {
+      "Id": "PartCurl",
+      "Name": "Curl"
+    },
+    {
+      "Id": "PartEyeWhite",
+      "Name": "EyeWhite"
+    },
+    {
+      "Id": "PartEyeIris",
+      "Name": "EyeIris"
+    },
+    {
+      "Id": "PartLashes",
+      "Name": "Lashes"
+    },
+    {
+      "Id": "PartHalfL",
+      "Name": "HalfL"
+    },
+    {
+      "Id": "PartHalfR",
+      "Name": "HalfR"
+    },
+    {
+      "Id": "PartLidL",
+      "Name": "LidL"
+    },
+    {
+      "Id": "PartLidR",
+      "Name": "LidR"
+    },
+    {
+      "Id": "PartSpeak",
+      "Name": "Speak"
+    },
+    {
+      "Id": "PartArmForeL",
+      "Name": "ArmForeL"
+    },
+    {
+      "Id": "PartArmHandL",
+      "Name": "ArmHandL"
+    },
+    {
+      "Id": "PartArmForeR",
+      "Name": "ArmForeR"
+    },
+    {
+      "Id": "PartArmHandR",
+      "Name": "ArmHandR"
+    },
+    {
+      "Id": "PartGrin",
+      "Name": "Grin"
+    },
+    {
+      "Id": "PartSleeveL",
+      "Name": "SleeveL"
+    },
+    {
+      "Id": "PartPalmL",
+      "Name": "PalmL"
+    },
+    {
+      "Id": "PartHeartR",
+      "Name": "HeartR"
+    },
+    {
+      "Id": "PartClaspL",
+      "Name": "ClaspL"
+    },
+    {
+      "Id": "PartClaspR",
+      "Name": "ClaspR"
+    },
+    {
+      "Id": "PartLaptop",
+      "Name": "Laptop"
+    },
+    {
+      "Id": "PartTypeL",
+      "Name": "TypeL"
+    },
+    {
+      "Id": "PartTypeR",
+      "Name": "TypeR"
+    }
+  ]
+}

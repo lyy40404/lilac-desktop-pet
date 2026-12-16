@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pdb
+FlowPreview.exe
+test-profile/
+qa/
+source/original/generated/
+.env
+*.log
+.vs/

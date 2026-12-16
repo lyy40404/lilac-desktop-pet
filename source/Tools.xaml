@@ -1,0 +1,35 @@
+<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="80" Height="40" Background="#181818" CornerRadius="20" HorizontalAlignment="Center" VerticalAlignment="Top" SnapsToDevicePixels="True">
+ <Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="3" Direction="270" Opacity=".31" Color="#000000"/></Border.Effect>
+ <Border.Resources>
+   <Style TargetType="Button">
+     <Setter Property="Cursor" Value="Hand"/><Setter Property="Focusable" Value="False"/>
+     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+       <Border x:Name="Surface" Background="Transparent" CornerRadius="18" Margin="2">
+         <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+       </Border>
+       <ControlTemplate.Triggers>
+         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#363636"/></Trigger>
+         <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Background" Value="#525252"/></Trigger>
+       </ControlTemplate.Triggers>
+     </ControlTemplate></Setter.Value></Setter>
+   </Style>
+   <Style TargetType="Path">
+     <Setter Property="Stroke" Value="#FAFAFA"/><Setter Property="StrokeThickness" Value="1.45"/>
+     <Setter Property="StrokeStartLineCap" Value="Round"/><Setter Property="StrokeEndLineCap" Value="Round"/><Setter Property="StrokeLineJoin" Value="Round"/>
+   </Style>
+ </Border.Resources>
+ <Grid>
+  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <Button x:Name="Write" ToolTip="打开输入框">
+   <Canvas Width="16" Height="16">
+    <Path Data="M 8.5,1.65 L 5,1.65 Q 1.6,1.65 1.6,5.1 L 1.6,11 Q 1.6,14.4 5.1,14.4 L 10.95,14.4 Q 14.35,14.4 14.35,11 L 14.35,9 M 6.35,9.7 L 6.85,7.55 L 12.6,1.78 C 14.05,0.32 15.93,2.13 14.52,3.57 L 8.7,9.33 Z"/>
+   </Canvas>
+  </Button>
+  <Button x:Name="Voice" Grid.Column="1" ToolTip="Windows 语音输入 · Win + H">
+    <Canvas Width="16" Height="16">
+     <Path Data="M 1.5,7.2 L 1.5,8.8 M 4.75,4.8 L 4.75,11.15 M 8,2.1 L 8,13.9 M 11.25,5.65 L 11.25,10.4 M 14.5,7.25 L 14.5,8.75"/>
+    </Canvas>
+  </Button>
+  <Border Grid.ColumnSpan="2" Background="#393939" Width=".75" Height="20" IsHitTestVisible="False"/>
+ </Grid>
+</Border>

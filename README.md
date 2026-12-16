@@ -1,2 +1,50 @@
-# lilac-desktop-pet
-白龙娘 Lilac · Windows 原画桌宠，支持自主漫游、双手比心和 Codex 工作联动。图集源自 weit0529/gpt-pet。
+# Lilac · 白龙娘桌宠
+
+一只住在 Windows 桌面上的白龙娘。平时她会眨眼、散步，偶尔瞥一眼鼠标。Codex 忙起来时，她会坐下敲键盘，偶尔冒一句「小爪子，跟上脑子呀」。
+
+**原画出处**　GPT 娘图集来自 [weit0529/gpt-pet](https://github.com/weit0529/gpt-pet)，署名 **GPT Pet contributors**。上游列出的参考图创作者为哔哩哔哩的 **@ZipZipPipe** 和 **@这个刀子真甜**。感谢原作者和社区贡献者。[完整引用及许可](credits/ATTRIBUTION.md)
+
+![敲键盘、开心两连跳和双手比心](docs/poses.png)
+
+## 开始使用
+
+1. 在 Windows x64 上[下载完整 ZIP](https://github.com/lyy40404/lilac-desktop-pet/archive/refs/heads/main.zip)，解压到可写目录。保留 DLL 和 Live2D 文件夹。基础动画使用 .NET Framework 4.8，无需另装宠物图集、Python 或 FFmpeg。
+2. 双击 **Lilac.exe**。程序未签名，也可以按下方说明自行编译。
+3. 按住角色拖动，单击打开聊天或工作面板。右键可以切换活动程度、点播动作、控制微风与气泡。托盘菜单可以找回窗口或退出。
+
+公开包提供白龙娘原画版。备用高清皮肤、第三方视频包及外部参考图均未收录。此为社区项目，与 OpenAI 无隶属关系。
+
+## 她会做什么
+
+- **待机与散步**　正脸紫瞳，呼吸和眨眼独立计时。鼠标移近时偶尔瞥一眼，约 0.64 秒后收回。左右侧跑各使用八帧原画。
+- **互动**　右键选择「小动作 → 开心两连跳」或「双手比心」。两种挥手招呼均约 2.2 秒。头发、裙摆和尾巴随动作及风势回摆。
+- **Codex 联动**　默认启用「跟随 Codex 敲键盘」。程序在本机只读检查 CODEX_HOME 下 sessions 目录的任务事件头，默认路径为 %USERPROFILE%\.codex\sessions。监听器不上传会话。多个任务结束后收起键盘。无记录的任务可能无法识别，文件连续 20 分钟不更新时会停止打字。可在右键菜单关闭监听。
+- **聊天与工作**　聊天面板使用 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) 打开 ChatGPT 官网，需要自行登录和确认发送。执行工作需要已登录的 Codex CLI。提交前请核对工作目录和读写权限，任务会使用当前账号额度。设置、网页资料和默认工作区保存在 %LOCALAPPDATA%\LilacDragon。
+
+![原画版动作分镜](docs/motion.png)
+
+## 从源码构建
+
+在项目根目录打开 PowerShell，退出正在使用同一目录的桌宠后运行下列命令。构建脚本调用系统的 64 位 .NET Framework C# 编译器，使用仓库内的 WebView2 程序集。
+
+~~~powershell
+powershell -NoProfile -File .\source\build.ps1
+.\Lilac.exe
+~~~
+
+运行窗口测试时，请先创建一个空的 qa 目录，再执行下列命令。测试会暂时显示桌宠和面板，使用模拟任务事件，不会提交线上任务。完成后查看 check.png.ok 或 check.png.error。
+
+~~~powershell
+New-Item -ItemType Directory -Path .\qa
+.\Lilac.exe --ui-test "$PWD\qa\check.png"
+~~~
+
+[LiveMotion.cs](source/LiveMotion.cs) 控制动作节奏，[SecondaryMotion.cs](source/SecondaryMotion.cs) 处理网格和惯性，[CodexActivity.cs](source/CodexActivity.cs) 负责本地任务检测。局部动态由播放器计算，单独打开模型不会看到全部效果。
+
+需要重新生成模型时，准备 Python 3、NumPy、FFmpeg 和上游原图集。指定一个尚不存在的输出目录。日常使用可跳过这一步。
+
+~~~powershell
+powershell -NoProfile -File .\source\original\BuildModel.ps1 -Sheet .\spritesheet.webp -Out .\rebuilt
+~~~
+
+上游图集的 [MIT 许可](credits/gpt-pet-LICENSE.txt) 和运行组件的许可分别保留。仓库未对全部代码、角色设计或第三方商标统一授予新许可。详见[来源与制作说明](credits/ATTRIBUTION.md)。
