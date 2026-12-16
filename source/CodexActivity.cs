@@ -16,7 +16,9 @@ sealed class CodexActivity : IDisposable {
     readonly byte[] buffer=new byte[65536];
     readonly Timer timer;
     readonly FileSystemWatcher watch;
-    volatile bool rescan=true,busy;
+    volatile bool rescan=true,busy,completed;
+    public bool Completed {get{return completed;}}
+    bool finished,aborted;
     int reading;
     public bool Busy {get{return busy;}}
     public static string Sessions {
@@ -76,7 +78,10 @@ sealed class CodexActivity : IDisposable {
                         var match=lifecycle.Match(header);
                         if(match.Success){
                             if(match.Groups[1].Value=="task_started")active[path]=stamp;
-                            else active.Remove(path);
+                            else if(active.Remove(path)){
+                                if(match.Groups[1].Value=="task_complete")finished=true;
+                                else aborted=true;
+                            }
                             done=true;break;
                         }
                     }
@@ -96,6 +101,7 @@ sealed class CodexActivity : IDisposable {
         finally{Interlocked.Exchange(ref reading,0);}
     }
     internal void Sync(DateTime now){
+        finished=aborted=false;
         var cutoff=now.AddMinutes(-20);
         if(rescan||now>=nextScan){
             rescan=false;
@@ -115,6 +121,7 @@ sealed class CodexActivity : IDisposable {
         }
         bool found=false;
         foreach(var stamp in active.Values)if(stamp>=cutoff){found=true;break;}
+        if(busy!=found)completed=!found&&finished&&!aborted;
         busy=found;
     }
     public void Dispose(){if(watch!=null)watch.Dispose();if(timer!=null)timer.Dispose();}

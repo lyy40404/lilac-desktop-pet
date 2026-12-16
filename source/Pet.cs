@@ -89,7 +89,7 @@ partial class Pet {
             if(v.Length>5 && Enum.IsDefined(typeof(Activity),v[5]))activity=(Activity)Enum.Parse(typeof(Activity),v[5]);
             if(v.Length>6)remarks=v[6]!="False";
             if(v.Length>7)autoWind=v[7]!="False";
-            if(v.Length>8)linkCodex=v[8]!="False";
+            if(v.Length>8)linkAgents=v[8]!="False";
         }catch{v=null;}
         if(useCalm)activity=Activity.Calm;
         sprite=new Sprite(true){AutoWind=autoWind};
@@ -130,12 +130,12 @@ partial class Pet {
             var menu=new Forms.ContextMenuStrip();
             menu.Items.Add("显示龙娘",null,(s,e)=>Restore());
             menu.Items.Add("ChatGPT 聊天",null,(s,e)=>ShowPanel("chat"));
-            menu.Items.Add("Codex 工作",null,(s,e)=>ShowPanel("work"));
+            menu.Items.Add("Agent 工作",null,(s,e)=>ShowPanel("work"));
             menu.Items.Add("回到主屏",null,(s,e)=>Home());
             menu.Items.Add("退出",null,(s,e)=>Quit());
             tray.ContextMenuStrip=menu;
         }
-        WatchCodex();StartClock();
+        WatchAgents();StartClock();
         Postpone();
         if(activity==Activity.Lively)due=TimeNow+2.8;
         if(activity==Activity.Calm){greetAfter=60;visitAfter=120;}
@@ -148,7 +148,7 @@ partial class Pet {
         return new Rect(wa.Left/dpi.DpiScaleX,wa.Top/dpi.DpiScaleY,wa.Width/dpi.DpiScaleX,wa.Height/dpi.DpiScaleY);
     }
     void Save(){
-        try{File.WriteAllLines(prefs,new[]{(activity!=Activity.Stay).ToString(),((int)baseSize).ToString(),((int)(actor.Left+actor.Width*.5)).ToString(),((int)(actor.Top+imageHeight*.5)).ToString(),pixel?(sprite.IsLive?(sprite.IsHd?"hd":"live2d"):"pixel"):"video",activity.ToString(),remarks.ToString(),autoWind.ToString(),linkCodex.ToString()});}catch{}
+        try{File.WriteAllLines(prefs,new[]{(activity!=Activity.Stay).ToString(),((int)baseSize).ToString(),((int)(actor.Left+actor.Width*.5)).ToString(),((int)(actor.Top+imageHeight*.5)).ToString(),pixel?(sprite.IsLive?(sprite.IsHd?"hd":"live2d"):"pixel"):"video",activity.ToString(),remarks.ToString(),autoWind.ToString(),linkAgents.ToString()});}catch{}
     }
     public void Play(string action){
         if(Quitting)return;
@@ -200,11 +200,11 @@ partial class Pet {
     ContextMenu Menu(bool open=true){
         bubble.Hide();StopMotion();Postpone();
         var m=new ContextMenu{Placement=System.Windows.Controls.Primitives.PlacementMode.MousePoint,FontSize=14,FontFamily=new FontFamily("Microsoft YaHei UI")};
-        Item(m,"自动识别",()=>ShowPanel("auto"));Item(m,"ChatGPT 聊天",()=>ShowPanel("chat"));Item(m,"Codex 工作",()=>ShowPanel("work"));
+        Item(m,"自动识别",()=>ShowPanel("auto"));Item(m,"ChatGPT 聊天",()=>ShowPanel("chat"));Item(m,"Agent 工作",()=>ShowPanel("work"));
         m.Items.Add(new Separator());
         if(pixel){
             TrickMenu(m);
-            Item(m,"跟随 Codex 敲键盘",()=>{linkCodex=!linkCodex;WatchCodex();Save();}).IsChecked=linkCodex;
+            Item(m,"跟随 Agent 敲键盘",()=>{linkAgents=!linkAgents;WatchAgents();Save();}).IsChecked=linkAgents;
             var breeze=Item(m,"微风",null);
             Item(breeze,"吹一阵风",()=>sprite.Blow());
             Item(breeze,"自动微风",()=>{autoWind=!autoWind;sprite.AutoWind=autoWind;Save();}).IsChecked=autoWind;
@@ -223,7 +223,7 @@ partial class Pet {
     public void Quit(){
         if(Quitting)return;
         if(panel.Busy && MessageBox.Show("正在执行任务。停止任务并退出？","龙娘",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
-        Quitting=true;if(tasks!=null)tasks.Dispose();timer.Stop();SyncDisplay(false);Save();if(sprite!=null)sprite.Dispose();player.Dispose();panel.Close();
+        Quitting=true;if(tasks!=null)tasks.Dispose();if(events!=null)events.Dispose();timer.Stop();SyncDisplay(false);Save();if(sprite!=null)sprite.Dispose();player.Dispose();panel.Close();
         if(tray!=null){tray.Visible=false;tray.Dispose();}
         Application.Current.Shutdown();
     }
@@ -257,6 +257,7 @@ partial class Pet {
             if(!panel.Win.IsVisible)throw new Exception("write button");
             CheckDragging(path);
             await CheckFlow(path);
+            await CheckAgents(path);
             sprite.CheckTricks(path+".tricks.png");
             await TestActivity();
             await TestSpeech(path);

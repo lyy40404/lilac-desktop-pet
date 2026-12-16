@@ -32,6 +32,7 @@ partial class Pet {
     bool greetOnArrival;
     readonly Stopwatch elapsed=Stopwatch.StartNew();
     double due,depart,visitAfter=15,greetAfter=12,remarkAfter=30,pointerAt=-30;
+    bool codexWorking;
     bool menuOpen,burst,forceTrip=true,remarks=true,working;
     Point lastPointer=new Point(-9000,-9000);
     double TimeNow {get{return elapsed.Elapsed.TotalSeconds;}}
@@ -220,10 +221,14 @@ partial class Pet {
         bool changed=(pointer-lastPointer).LengthSquared>4;
         double now=TimeNow;
         if(changed){lastPointer=pointer;pointerAt=now;}
-        bool typing=panel.Busy||panel.Responding||(tasks!=null&&tasks.Busy);
+        bool codex=tasks!=null&&tasks.Busy;
+        bool typing=panel.Busy||panel.Responding||codex||ExternalBusy(now);
+        bool celebrate=codexWorking&&!codex&&!typing&&tasks!=null&&tasks.Completed;
+        codexWorking=codex;
         if(pixel&&drag)sprite.DragRun(dragRight);
         else if(now>=returnUntil){
             SyncWork(typing,now);
+            if(celebrate&&!down&&!menuOpen)Play("heart-wink");
             if(!typing)Wander(now,pointer,changed);
         }
         UpdateSpeech(now);

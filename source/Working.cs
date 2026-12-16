@@ -1,6 +1,6 @@
 ﻿namespace Lilac {
 partial class Pet {
-    bool testMode,linkCodex=true,workBubble;
+    bool testMode,linkAgents=true,workBubble;
     CodexActivity tasks;
     double nextAside;
     int lastAside=-1;
@@ -8,9 +8,12 @@ partial class Pet {
         "小爪子，跟上脑子呀。","这行有点长，我挪挪尾巴。","敲得很轻，灵感别跑。","先拆成小块，一口一口啃。",
         "嘘，思路刚探了个头。","撤销键今天也辛苦了。","你歇歇眼睛，我来盯这行。","想清楚再敲，少掉两根呆毛。"
     };
-    void WatchCodex(){
+    void WatchAgents(){
         if(tasks!=null)tasks.Dispose();
-        tasks=linkCodex&&!testMode?new CodexActivity(CodexActivity.Sessions):null;
+        if(events!=null)events.Dispose();
+        external.Clear();nextExpiry=double.PositiveInfinity;
+        events=linkAgents&&!testMode?new AgentEvents("LilacDragon.Events.1",OnAgentEvent):null;
+        tasks=linkAgents&&!testMode?new CodexActivity(CodexActivity.Sessions):null;
     }
     void SyncWork(bool typing,double now){
         if(typing){

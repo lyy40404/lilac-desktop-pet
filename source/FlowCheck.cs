@@ -150,7 +150,7 @@ partial class Pet {
             File.AppendAllText(q,seed);
             await Task.Delay(1300);Require(state.Busy&&sprite.AutoTyping,"watch restart");
             File.AppendAllText(q,Marker("task_complete"));
-            await Task.Delay(1300);Require(!state.Busy&&!sprite.AutoTyping,"watch complete");tasks=null;
+            await Task.Delay(1300);Require(!state.Busy&&!sprite.AutoTyping&&state.Completed&&sprite.Row==8,"watch complete");tasks=null;
         }
         log.AppendLine("PASS session start, complete, partial, abort, concurrent, stale, file watcher, keyboard & speech");
         double t=0;
