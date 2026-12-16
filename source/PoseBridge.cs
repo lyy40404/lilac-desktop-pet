@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -40,6 +40,7 @@ sealed class PoseBridge {
             }
         }
     }
+    internal void Reset(){target=-1;blending=false;}
     bool Expand(int a,int b){
         byte[] v;
         if(!fields.TryGetValue(Math.Min(a,b)*256+Math.Max(a,b),out v))return false;

@@ -1,4 +1,4 @@
-namespace Lilac {
+﻿namespace Lilac {
 partial class Pet {
     bool testMode,linkCodex=true,workBubble;
     CodexActivity tasks;
@@ -19,7 +19,7 @@ partial class Pet {
                 nextAside=now+voiceRandom.Next(22,59);
             }
             // Let an explicit gesture finish, then resume typing until the last task ends.
-            if(pixel && (sprite.Row==0 || (sprite.Row==7&&!sprite.AutoTyping)))sprite.Set(7,true);
+            if(pixel && !sprite.Turning && (sprite.Row==0 || (sprite.Row==7&&!sprite.AutoTyping)))sprite.Set(7,true);
         }else if(working){
             if(pixel&&sprite.AutoTyping)sprite.Set(0);
             if(workBubble){bubble.Hide();workBubble=false;}

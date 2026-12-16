@@ -48,6 +48,11 @@ sealed class LiveMotion : IDisposable {
         }
         stage.Children.Add(layer);picture=new DrawingImage(stage);
     }
+    internal void ResumeStanding(){
+        // The live joints were not sampled while the side cels were shown.
+        // Discard old velocities so an interrupted seated pose cannot flash.
+        last=-1;Array.Clear(speed,0,speed.Length);
+    }
     public void Dispose(){model.Dispose();}
     static double Ease(double x){x=Math.Max(0,Math.Min(1,x));return x*x*(3-2*x);}
     static double Hold(double t,double from,double rise,double until,double fall){

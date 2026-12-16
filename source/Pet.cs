@@ -108,24 +108,17 @@ partial class Pet {
         panel=new Panel(this);
         InitSpeech();
         picture.MouseLeftButtonDown+=(s,e)=>{
-            StopMotion();if(pixel&&sprite.Performing)sprite.Set(0);
-            down=true;drag=false;cursor=actor.PointToScreen(e.GetPosition(actor));anchorX=actor.Left;anchorY=actor.Top;
-            actor.CaptureMouse();tip.Hide();bubble.Hide();
+            if(down || !actor.CaptureMouse())return;
+            BeginGrab(actor.PointToScreen(e.GetPosition(actor)));
         };
         actor.MouseMove+=(s,e)=>{
-            if(!down||e.LeftButton!=MouseButtonState.Pressed)return;
+            if(!down)return;
+            if(e.LeftButton!=MouseButtonState.Pressed){EndGrab(false);return;}
             var d=actor.PointToScreen(e.GetPosition(actor))-cursor;
-            var delta=PresentationSource.FromVisual(actor).CompositionTarget.TransformFromDevice.Transform(d);
-            if(!drag&&delta.Length<4)return;
-            drag=true;actor.Left=anchorX+delta.X;actor.Top=anchorY+delta.Y;
+            MoveGrab(PresentationSource.FromVisual(actor).CompositionTarget.TransformFromDevice.Transform(d));
         };
-        actor.MouseLeftButtonUp+=(s,e)=>{
-            if(!down)return;down=false;actor.ReleaseMouseCapture();
-            if(drag){area=MonitorArea(actor.Left+actor.Width*.5,actor.Top+imageHeight*.5);Clamp();Save();if(panel.Win.IsVisible)Dock();}
-            else {Play("clap");if(panel.Win.IsVisible)panel.Win.Hide();else ShowPanel(null);}
-            Postpone();
-        };
-        actor.LostMouseCapture+=(s,e)=>{down=false;};
+        actor.MouseLeftButtonUp+=(s,e)=>EndGrab(true);
+        actor.LostMouseCapture+=(s,e)=>EndGrab(false);
         actor.MouseRightButtonDown+=(s,e)=>Postpone();
         actor.MouseRightButtonUp+=(s,e)=>Menu();
         actor.Closing+=(s,e)=>{if(!Quitting){e.Cancel=true;Quit();}};
@@ -262,6 +255,7 @@ partial class Pet {
             panel.Win.Hide();
             ((Button)tools.FindName("Write")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if(!panel.Win.IsVisible)throw new Exception("write button");
+            CheckDragging(path);
             await CheckFlow(path);
             sprite.CheckTricks(path+".tricks.png");
             await TestActivity();

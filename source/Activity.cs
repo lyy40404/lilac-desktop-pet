@@ -221,8 +221,11 @@ partial class Pet {
         double now=TimeNow;
         if(changed){lastPointer=pointer;pointerAt=now;}
         bool typing=panel.Busy||panel.Responding||(tasks!=null&&tasks.Busy);
-        SyncWork(typing,now);
-        if(!typing)Wander(now,pointer,changed);
+        if(pixel&&drag)sprite.DragRun(dragRight);
+        else if(now>=returnUntil){
+            SyncWork(typing,now);
+            if(!typing)Wander(now,pointer,changed);
+        }
         UpdateSpeech(now);
         if(pixel){
             sprite.Talking=bubble.IsVisible;

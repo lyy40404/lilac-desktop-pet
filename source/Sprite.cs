@@ -33,13 +33,34 @@ sealed class Sprite : IDisposable {
             }
         }
     }
-    BitmapSource Side(double ms){
-        if(Running){
-            if(ms<Lead*1000)return cells[row==1?9:10,ms<100?(row==1?3:5):4];
-            return cells[row,Math.Max(0,(int)((ms-Lead*1000)/step[row]))%8];
+    readonly LevelTurn turn;
+    double fromYaw,toYaw,turnAt,turnDuration;
+    int planted;
+    public const double ReturnTime=.30;
+    internal const double PivotTime=.20;
+    internal double Yaw(double t){
+        if(turnDuration<=0)return toYaw;
+        double u=Math.Min(1,Math.Max(0,(t-turnAt)/turnDuration));
+        return fromYaw+(toYaw-fromYaw)*u*u*(3-2*u);
+    }
+    void TurnTo(double t,double goal,double seconds){
+        fromYaw=Yaw(t);toYaw=goal;turnAt=t;
+        double distance=Math.Abs(goal-fromYaw);
+        turnDuration=distance<.00001?0:seconds*Math.Min(1,Math.Sqrt(distance));
+    }
+    internal bool Turning {get{return Now<turnAt+turnDuration;}}
+    ImageSource TurnFrame(double t){
+        double yaw=Yaw(t);
+        int leg=planted;
+        if(Running && Math.Sign(yaw)==Math.Sign(toYaw)){
+            // Finish a pivot on the foot the stride clock will reach at exit.
+            double ms=(turnAt+turnDuration-actionStart-Lead)*1000-(IsLive?0:40);
+            leg=Math.Max(0,(int)((ms+.001)/step[row]))%lengths[row];
+            // If the user drops the pet before this pivot finishes, carry
+            // the newly visible foot into the braking pose as well.
+            if(Math.Abs(yaw)>=.83)planted=leg;
         }
-        bool right=returnGaze==4;
-        return cells[right?9:10,ms<124?4:(right?3:5)];
+        return turn.Draw(yaw,leg,Math.Sign((toYaw-fromYaw)*yaw));
     }
     bool loop;
     
@@ -47,7 +68,7 @@ sealed class Sprite : IDisposable {
     internal Func<double> PreviewNow {get;set;}
     double Now {get{return PreviewNow==null?life.Elapsed.TotalSeconds:PreviewNow();}}
     double actionStart;
-    int returnGaze=-1;
+
     public const double Lead=.20;
     public const double Settle=.34;
     readonly Stopwatch life=Stopwatch.StartNew();
@@ -90,7 +111,8 @@ sealed class Sprite : IDisposable {
             for(double t=0;t<Tricks.Duration[id];t+=.055)demo.Draw(id*7+t,t,11+id,-1,-1,1);
     }
     public Sprite(bool useModel=true,bool hd=false) {
-        if(useModel && Cubism.Available){Strip("SideRun.png",1);Strip("Turn.png",9);live=new LiveMotion(hd);this.hd=hd;return;}
+        if(useModel && Cubism.Available){Strip("SideRun.png",1);Strip("Turn.png",9);live=new LiveMotion(hd);this.hd=hd;
+            turn=new LevelTurn(cells,live.Draw(0,0,0,-1,-1,1));return;}
         idleMotion=new IdleMotion();
         if(Local.FF==null)throw new Exception("缺少 FFmpeg");
         const int stride=1536*4;
@@ -109,12 +131,29 @@ sealed class Sprite : IDisposable {
             var region=new CroppedBitmap(sheet,new Int32Rect(x*192,y*208,192,208));region.Freeze();
             cells[y,x]=region;
         }
-        bridge=new PoseBridge(cells);
+        bridge=new PoseBridge(cells);turn=new LevelTurn(cells,null);
     }
     public void Set(int action,bool repeat=false){
-        returnGaze=Running && action==0?(row==1?4:12):-1;
+        double now=Now;
+        if(action==1||action==2)TurnTo(now,action==1?1:-1,Lead);
+        else if(Running&&action==0){
+            TurnTo(now,0,ReturnTime);
+            if(live!=null)live.ResumeStanding();
+            else bridge.Reset();
+        }else TurnTo(now,0,0);
         trick=-1;
-        row=action;loop=repeat;look=-1;glance.Cancel();Glancing=false;index=-1;actionStart=Now;
+        row=action;loop=repeat;look=-1;glance.Cancel();Glancing=false;index=-1;actionStart=now;
+    }
+    internal void DragRun(bool right){
+        int side=right?1:2;
+        if(Running&&loop){
+            if(row!=side){TurnTo(Now,right?1:-1,PivotTime);row=side;}
+            return;
+        }
+        Set(side,true);
+        // Pointer motion has already started. Skip the autonomous turn-in.
+        TurnTo(actionStart,right?1:-1,0);
+        actionStart-=Lead+(IsLive?0:.04);
     }
     public void Look(double dx,double dy){
         double length=Math.Sqrt(dx*dx+dy*dy);
@@ -132,9 +171,13 @@ sealed class Sprite : IDisposable {
         if(IsLive){
             bool finished=trick>=0?ms>=Tricks.Duration[trick]*1000:
                 row!=0 && !loop && ms>=((row==3||row==4)?GreetingSeconds*1000:step[row]*lengths[row]*(row==3||row==7?2:1))+(Running?Lead*1000:0);
-            if(finished){Set(0);ms=0;}
+            if(finished){Set(0);t=Now;ms=0;}
             if(AutoWind && t>=nextBreeze && Row==0)Blow();
-            if(Running || (Row==0 && returnGaze>=0 && ms<220))return Side(ms);
+            if(t<turnAt+turnDuration)return TurnFrame(t);
+            if(Running){
+                planted=Math.Max(0,(int)((ms-Lead*1000)/step[row]))%lengths[row];
+                return cells[row,planted];
+            }
             bool gazing=Glancing;
             return live.Draw(t,ms/1000,Row,gazing?look:-1,t-breezeAt,direction,gazing?gazeX:0,gazing?gazeY:0);
         }
@@ -146,16 +189,12 @@ sealed class Sprite : IDisposable {
                 return Tricks.Draw(cells,trick,ms/1000.0,Breathe);
             }
         }
+        if(t<turnAt+turnDuration)return TurnFrame(t);
         if(row==0){
-            if(returnGaze>=0 && ms<220){
-                bool right=returnGaze==4;
-                return Breathe(cells[right?9:10,ms<124?4:(right?3:5)]);
-            }
             if(look>=0 && Glancing && gazeX*gazeX+gazeY*gazeY>.014)return Breathe(cells[9+look/8,look%8]);
             return Breathe(cells[0,0]);
         }
         if(Running){
-            if(ms<Lead*1000)return Breathe(cells[row==1?9:10,ms<100?(row==1?3:5):4]);
             // Allow the first stride to shift the weight onto the leading foot.
             ms=Math.Max(0,ms-Lead*1000-40);
         }
@@ -164,6 +203,7 @@ sealed class Sprite : IDisposable {
             Set(0);return GetFrame();
         }
         index=i%lengths[row];
+        if(Running)planted=index;
 
         return Breathe(cells[row,index]);
     }

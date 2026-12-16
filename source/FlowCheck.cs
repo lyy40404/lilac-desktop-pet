@@ -11,9 +11,111 @@ partial class Pet {
         return "{\"timestamp\":\"2026-12-16T00:02:11Z\",\"ordinal\":76,\"type\":\"event_msg\",\"payload\":{\"type\":\""+kind+"\"}}\n";
     }
     static void Require(bool ok,string title){if(!ok)throw new Exception("Flow check: "+title);}
+    // Sample the dark violet part of the near eye on the rendered cel,
+    // independently of the guidance values used for the head mesh.
+    static double IrisHeight(BitmapSource frame,double yaw,int[] pixels){
+        var input=frame.Format==System.Windows.Media.PixelFormats.Pbgra32?frame:
+            new FormatConvertedBitmap(frame,System.Windows.Media.PixelFormats.Pbgra32,null,0);
+        input.CopyPixels(pixels,192*4,0);
+        int centre=(int)Math.Round(82+51*Math.Abs(yaw));
+        int count=0,total=0;
+        for(int y=65;y<98;y++)for(int x=centre-9;x<=centre+9;x++){
+            int p=pixels[192*y+(yaw>=0?x:191-x)];
+            int r=(p>>16)&255,g=(p>>8)&255,b=p&255;
+            if((p>>24&255)>180&&g<169&&b-r>15&&r<183){count++;total+=y;}
+        }
+        Require(count>6,"visible iris at yaw "+yaw);
+        return (double)total/count;
+    }
+    static void CheckTurn(StringBuilder log){
+        double t=0,min=200,max=0,step=0;
+        int count=0;
+        int[] pixels=new int[192*208];
+        using(var s=new Sprite{AutoWind=false,PreviewNow=()=>t}){
+            for(int side=1;side<=2;side++)for(int leg=0;leg<8;leg++){
+                s.DragRun(side==1);
+                t+=.088*leg+.012;
+                var pose=s.GetFrame() as CroppedBitmap;
+                Require(pose!=null&&pose.SourceRect.X==leg*192,"brake foot");
+                double before=IrisHeight(pose,s.Yaw(t),pixels);
+                double start=t;
+                s.Set(0);
+                for(int j=0;j<36;j++){
+                    t=start+j/120.0;
+                    double y=IrisHeight((BitmapSource)s.GetFrame(),s.Yaw(t),pixels);
+                    min=Math.Min(min,y);max=Math.Max(max,y);
+                    step=Math.Max(step,Math.Abs(before-y));before=y;count++;
+                }
+                t=start+Sprite.ReturnTime+.001;
+                Require(!s.Turning&&s.Row==0&&s.GetFrame()!=null,"end of turn");
+            }
+            foreach(bool right in new[]{true,false}){
+                s.DragRun(right);t+=.37;s.GetFrame();
+                s.DragRun(!right);t+=.038;s.GetFrame();
+                double yaw=s.Yaw(t);s.Set(0);
+                Require(Math.Abs(s.Yaw(t)-yaw)<.0001,"release while turning");
+                t+=Sprite.ReturnTime+.003;s.GetFrame();
+            }
+        }
+        log.AppendFormat("Turn: {0} samples, near-eye y={1:F2}..{2:F2}, largest consecutive movement={3:F2} px\n",count,min,max,step);
+        Require(min>82&&max<91&&step<3,"iris level: "+log.ToString());
+    }
+    void CheckDragging(string path){
+        panel.Win.Hide();activity=Activity.Stay;Postpone();
+        double x=actor.Left,y=actor.Top,t=0;
+        sprite.PreviewNow=()=>t;
+        sprite.Set(0);
+        BeginGrab(new System.Windows.Point());
+        MoveGrab(new System.Windows.Vector(2,2));
+        Require(!drag&&!sprite.Running&&actor.Left==x,"click slop");
+        EndGrab(true);
+        Require(panel.Win.IsVisible,"click still opens panel");
+        panel.Win.Hide();
+        sprite.Set(7,true);
+        BeginGrab(new System.Windows.Point());
+        MoveGrab(new System.Windows.Vector(4,0));
+        var start=sprite.GetFrame() as CroppedBitmap;
+        Require(start!=null&&start.SourceRect.X==0&&start.SourceRect.Y==0,"immediate drag stride");
+        for(int i=0;i<16;i++){
+            t=.01+.088*i;
+            MoveGrab(new System.Windows.Vector(5+i,-6));
+            var cel=sprite.GetFrame() as CroppedBitmap;
+            Require(drag&&!moving&&sprite.Row==1&&cel!=null&&cel.SourceRect.X==192*(i%8),"continuous stride "+i);
+        }
+        Require(actor.Left==anchorX+20 && actor.Top==anchorY-6,"pointer offset");
+        MoveGrab(new System.Windows.Vector(16,34));
+        Require(sprite.Row==1,"small wobble");
+        MoveGrab(new System.Windows.Vector(13,34));
+        Require(sprite.Turning&&sprite.Row==2,"drag pivot starts");
+        t+=Sprite.PivotTime*.5;sprite.GetFrame();
+        Require(Math.Abs(sprite.Yaw(t))<.01,"front at pivot");
+        t+=Sprite.PivotTime*.5+.002;
+        var left=sprite.GetFrame() as CroppedBitmap;
+        Require(sprite.Row==2&&left!=null&&left.SourceRect.X==192*1&&left.SourceRect.Y==208,"turn without restart");
+        MoveGrab(new System.Windows.Vector(13,-12));
+        Require(sprite.Row==2,"vertical hold");
+        panel.Busy=true;
+        Tick();Require(sprite.Row==2,"work cannot steal drag");
+        EndGrab(true);
+        Tick();
+        Require(!drag&&!down&&sprite.Row==0&&!panel.Win.IsVisible&&sprite.Turning&&picture.Source is BitmapSource,"settle after drag");
+        t+=Sprite.ReturnTime+.04;returnUntil=0;Tick();
+        Require(sprite.AutoTyping,"resume work");
+        panel.Busy=false;Tick();
+        Require(sprite.Row==0,"finish work");
+        BeginGrab(new System.Windows.Point());
+        MoveGrab(new System.Windows.Vector(0,9));
+        Require(sprite.Row==2,"remember vertical direction");
+        EndGrab(false);EndGrab(true);
+        Require(!down&&!drag&&!sprite.Running&&!panel.Win.IsVisible,"lost capture cancels click");
+        sprite.PreviewNow=null;sprite.Set(0);
+        actor.Left=x;actor.Top=y;returnUntil=0;Postpone();
+        File.WriteAllText(path+".drag","PASS click, 16 stride samples, pointer offset, jitter, reverse phase, vertical drag, drop, work resume, lost capture cleanup");
+    }
     async Task CheckFlow(string path){
         StopMotion();panel.Win.Hide();tip.Hide();bubble.Hide();activity=Activity.Stay;due=TimeNow+150;
         var log=new StringBuilder();
+        CheckTurn(log);
         var folder=Directory.CreateDirectory(Path.Combine(Local.Data,Guid.NewGuid().ToString())).FullName;
         string p=Path.Combine(folder,"rollout-a.jsonl"),q=Path.Combine(folder,"rollout-b.jsonl");
         var now=DateTime.UtcNow;

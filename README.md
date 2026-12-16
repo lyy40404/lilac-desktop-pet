@@ -6,6 +6,8 @@
 
 ![敲键盘、开心两连跳和双手比心](docs/poses.png)
 
+[观看拖动侧跑与水平转身预览](docs/level-turn.mp4) · 8.6 秒，含正常速度与 0.25 倍慢放
+
 ## 开始使用
 
 1. 在 Windows x64 上[下载完整 ZIP](https://github.com/lyy40404/lilac-desktop-pet/archive/refs/heads/main.zip)，解压到可写目录。保留 DLL 和 Live2D 文件夹。基础动画使用 .NET Framework 4.8，无需另装宠物图集、Python 或 FFmpeg。
@@ -17,6 +19,7 @@
 ## 她会做什么
 
 - **待机与散步**　正脸紫瞳，呼吸和眨眼独立计时。鼠标移近时偶尔瞥一眼，约 0.64 秒后收回。左右侧跑各使用八帧原画。
+- **拖动与转身**　按住角色左右拖动，她会顺着方向跑。竖直拖动保持朝向，轻微抖动不会触发掉头。反向拖动时会经过正脸，松手后约 0.3 秒收步转回正面，视线保持水平。如果 Codex 还在工作，她会接着敲键盘。
 - **互动**　右键选择「小动作 → 开心两连跳」或「双手比心」。两种挥手招呼均约 2.2 秒。头发、裙摆和尾巴随动作及风势回摆。
 - **Codex 联动**　默认启用「跟随 Codex 敲键盘」。程序在本机只读检查 CODEX_HOME 下 sessions 目录的任务事件头，默认路径为 %USERPROFILE%\.codex\sessions。监听器不上传会话。多个任务结束后收起键盘。无记录的任务可能无法识别，文件连续 20 分钟不更新时会停止打字。可在右键菜单关闭监听。
 - **聊天与工作**　聊天面板使用 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) 打开 ChatGPT 官网，需要自行登录和确认发送。执行工作需要已登录的 Codex CLI。提交前请核对工作目录和读写权限，任务会使用当前账号额度。设置、网页资料和默认工作区保存在 %LOCALAPPDATA%\LilacDragon。
@@ -40,6 +43,8 @@ New-Item -ItemType Directory -Path .\qa
 ~~~
 
 [LiveMotion.cs](source/LiveMotion.cs) 控制动作节奏，[SecondaryMotion.cs](source/SecondaryMotion.cs) 处理网格和惯性，[CodexActivity.cs](source/CodexActivity.cs) 负责本地任务检测。局部动态由播放器计算，单独打开模型不会看到全部效果。
+
+[Dragging.cs](source/Dragging.cs) 区分单击和拖动，[LevelTurn.cs](source/LevelTurn.cs) 按落脚姿势和眼睛位置衔接侧脸、斜侧脸与正脸。窗口测试还会生成 check.png.drag 和 check.png.flow，分别记录拖动检查结果及转身时眼睛高度的采样数据。
 
 需要重新生成模型时，准备 Python 3、NumPy、FFmpeg 和上游原图集。指定一个尚不存在的输出目录。日常使用可跳过这一步。
 
